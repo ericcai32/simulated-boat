@@ -3,7 +3,7 @@
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from std_msgs.msg import UInt8
+from std_msgs.msg import Bool, UInt8
 
 from .serial_port import SerialPort
 
@@ -32,8 +32,11 @@ def encode_yul_output(msg):
 
 
 def encode_dylan_output(msg):
-    # TODO: convert your project's output to packet bytes.
-    ...
+    # If msg.data is true it returns start marker, 0x01, end marker
+    # If msg.data is false it returns start marker, 0x00, end marker
+    if msg.data:
+        return bytes([0xFF, 0x01, 0xEE])
+    return bytes([0xFF, 0x00, 0xEE])
 
 
 class Teensy(Node):
@@ -53,6 +56,8 @@ class Teensy(Node):
                 self.create_subscription(
                     UInt8, "no_go_zone_band", self.no_go_band_callback, 10
                 )
+            elif self.project == "dylan":
+                self.create_subscription(Bool, "flipped_override", self.dylan_callback, 10)
             else:
                 # TODO: add your project's subscription here, guarded by its name.
                 # Choose your own topic/type and use your matching encoder.
@@ -69,6 +74,9 @@ class Teensy(Node):
 
     def no_go_band_callback(self, msg):
         self.encode_and_send(msg, encode_no_go_band)
+
+    def dylan_callback(self, msg):
+        self.encode_and_send(msg, encode_dylan_output)
 
     def encode_and_send(self, msg, encoder):
         try:
