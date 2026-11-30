@@ -22,8 +22,26 @@ def encode_chloe_output(msg):
 
 
 def encode_matteus_output(msg):
+    """
+    This function encodes the output of Matteus's node.
+
+    If the node output is zero (Normal), then the encoding is <startmarker>,0x00,<endmarker>
+
+    If the node output is one (Warning), then the encoding is <startmarker>,0x01,<endmarker>
+
+    If the node output is two (Critical), then the encoding is <startmarker>,0x02,<endmarker>
+
+    Parameter msg: The output of Matteus's node
+    Precondition: msg is one of the integers 0, 1, or 2
+    """
     # TODO: convert your project's output to packet bytes.
-    ...
+    assert isinstance(msg, int) and msg in [0,1,2]
+    if msg == 0:
+        return bytes([0xFF, 0x00, 0xEE])
+    elif msg == 1:
+        return bytes([0xFF, 0x01, 0xEE])
+    else:
+        return bytes([0xFF, 0x02, 0xEE])
 
 
 def encode_yul_output(msg):
