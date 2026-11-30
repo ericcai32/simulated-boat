@@ -3,7 +3,7 @@
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from std_msgs.msg import Bool, UInt8
+from std_msgs.msg import Bool, String, UInt8
 
 from .serial_port import SerialPort
 
@@ -27,8 +27,7 @@ def encode_matteus_output(msg):
 
 
 def encode_yul_output(msg):
-    # TODO: convert your project's output to packet bytes.
-    ...
+    return (msg.data + "\n").encode("ascii") #return the data in bytes w/newline
 
 
 def encode_dylan_output(msg):
@@ -56,8 +55,14 @@ class Teensy(Node):
                 self.create_subscription(
                     UInt8, "no_go_zone_band", self.no_go_band_callback, 10
                 )
+            elif self.project == "yul":
+                self.create_subscription(
+                    String, "yul/serial_update", self.yul_callback, 10
+                )
             elif self.project == "dylan":
-                self.create_subscription(Bool, "flipped_override", self.dylan_callback, 10)
+                self.create_subscription(
+                    Bool, "flipped_override", self.dylan_callback, 10
+                )
             else:
                 # TODO: add your project's subscription here, guarded by its name.
                 # Choose your own topic/type and use your matching encoder.
@@ -74,6 +79,9 @@ class Teensy(Node):
 
     def no_go_band_callback(self, msg):
         self.encode_and_send(msg, encode_no_go_band)
+
+    def yul_callback(self, msg):
+        self.encode_and_send(msg, encode_yul_output)
 
     def dylan_callback(self, msg):
         self.encode_and_send(msg, encode_dylan_output)
