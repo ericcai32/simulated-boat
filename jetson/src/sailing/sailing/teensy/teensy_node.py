@@ -3,7 +3,7 @@
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from std_msgs.msg import Bool, UInt8
+from std_msgs.msg import Bool, Int32, UInt8
 
 from .serial_port import SerialPort
 
@@ -22,8 +22,10 @@ def encode_chloe_output(msg):
 
 
 def encode_matteus_output(msg):
-    # TODO: convert your project's output to packet bytes.
-    ...
+    """Encode normal, warning, and critical roll states as 0, 1, and 2."""
+    if not 0 <= msg.data <= 2:
+        raise ValueError("roll_state must be between 0 and 2")
+    return bytes([0xFF, msg.data, 0xEE])
 
 
 def encode_yul_output(msg):
@@ -60,6 +62,8 @@ class Teensy(Node):
                 self.create_subscription(
                     Bool, "flipped_override", self.dylan_callback, 10
                 )
+            elif self.project == "matteus":
+                self.create_subscription(Int32, "roll_state", self.matteus_callback, 10)
             else:
                 # TODO: add your project's subscription here, guarded by its name.
                 # Choose your own topic/type and use your matching encoder.
@@ -79,6 +83,9 @@ class Teensy(Node):
 
     def dylan_callback(self, msg):
         self.encode_and_send(msg, encode_dylan_output)
+
+    def matteus_callback(self, msg):
+        self.encode_and_send(msg, encode_matteus_output)
 
     def encode_and_send(self, msg, encoder):
         try:
