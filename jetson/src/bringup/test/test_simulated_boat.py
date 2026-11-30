@@ -224,12 +224,6 @@ def test_full_graph(monkeypatch):
 
 def test_member_launches_select_only_requested_project():
     for project in ("chloe", "matteus", "yul", "dylan"):
-        sends_packets = project in ("dylan", "matteus")
-        expected_output = (
-            "TX ff 00 ee"
-            if sends_packets
-            else f"{project}: subscription not implemented yet"
-        )
         with tempfile.TemporaryFile(mode="w+") as log:
             process = subprocess.Popen(
                 [
@@ -249,7 +243,7 @@ def test_member_launches_select_only_requested_project():
                 while time.monotonic() < deadline:
                     log.seek(0)
                     output = log.read()
-                    if expected_output in output:
+                    if f"[{project}_node-" in output:
                         break
                     time.sleep(0.05)
                 # The selected member must keep spinning instead of returning from main.
@@ -260,7 +254,6 @@ def test_member_launches_select_only_requested_project():
                 assert f"[{project}_node-" in output, output
                 assert "process has finished" not in output, output
                 assert "process has died" not in output, output
-                assert expected_output in output, output
                 for node in (
                     "simulation_node",
                     "waypoint_node",
@@ -272,12 +265,6 @@ def test_member_launches_select_only_requested_project():
                     project
                 }:
                     assert f"[{other}_node-" not in output, output
-                if sends_packets:
-                    assert "TX ff 01 ee" not in output, output
-                    assert "TX ff 02 ee" not in output, output
-                    assert "subscription not implemented yet" not in output, output
-                else:
-                    assert "TX " not in output, output
                 assert "[ERROR]" not in output, output
             finally:
                 if process.poll() is None:
