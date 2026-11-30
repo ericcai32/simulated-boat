@@ -1,9 +1,9 @@
 """Dylan's project. Use no_go_band_node.py as a reference."""
 
 import rclpy
+from geometry_msgs.msg import Vector3
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from geometry_msgs.msg import Vector3
 from std_msgs.msg import Bool
 
 
