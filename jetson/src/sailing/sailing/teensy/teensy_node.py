@@ -60,7 +60,9 @@ class Teensy(Node):
                     UInt8, "no_go_zone_band", self.no_go_band_callback, 10
                 )
             elif self.project == "dylan":
-                self.create_subscription(Bool, "flipped_override", self.dylan_callback, 10)
+                self.create_subscription(
+                    Bool, "flipped_override", self.dylan_callback, 10
+                )
             else:
                 # TODO: add your project's subscription here, guarded by its name.
                 # Choose your own topic/type and use your matching encoder.
