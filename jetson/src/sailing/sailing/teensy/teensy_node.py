@@ -83,6 +83,9 @@ class Teensy(Node):
     def dylan_callback(self, msg):
         self.encode_and_send(msg, encode_dylan_output)
 
+    def chloe_callback(self, msg):
+        self.encode_and_send(msg, encode_chloe_output)
+
     def encode_and_send(self, msg, encoder):
         try:
             packet = encoder(msg)
