@@ -18,7 +18,10 @@ def encode_no_go_band(msg):
 
 def encode_chloe_output(msg):
     # TODO: convert your project's output to packet bytes.
-    ...
+    if msg.data == 0:
+        return bytes([0xFF, 0x00, 0xEE])
+    else:
+        return bytes([0xFF, 0x01, 0xEE])
 
 
 def encode_matteus_output(msg):
