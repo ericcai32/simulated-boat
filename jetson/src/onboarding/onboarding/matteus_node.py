@@ -1,18 +1,22 @@
 """Matteus's project. Use no_go_band_node.py as a reference."""
 
 import rclpy
+from geometry_msgs.msg import Vector3
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from std_msgs.msg import Int32
 
 
 class MatteusNode(Node):
     def __init__(self):
         super().__init__("matteus_node")
-        self.imu_data = self.create_subscription(Vector3, "imu", self.imu_callback, 10)
-        self.roll_angle = self.imu_data.x
-        self._roll_state = calculate_roll_state(self.roll_angle)
-        self.publisher = self.create_publisher(Int32, "roll_state", self.roll_state, 10)
+        self.publisher = self.create_publisher(Int32, "roll_state", 10)
+        self.create_subscription(Vector3, "imu", self.imu_callback, 10)
 
+    def imu_callback(self, msg):
+        self.publisher.publish(Int32(data=self.calculate_roll_state(msg.x)))
+
+    @staticmethod
     def calculate_roll_state(roll_angle):
         """
         Determines the roll state based on the inputed roll angle
@@ -25,13 +29,14 @@ class MatteusNode(Node):
         Negative values indicate port-side rolling.
         Precondition: roll_angle is an int or float
         """
-        assert isinstance (roll_angle, int) or isinstance(roll_angle, float)
+        assert isinstance(roll_angle, int) or isinstance(roll_angle, float)
         if (roll_angle > -25) and (roll_angle < 25):
             return 0
-        elif (roll_angle >-35 and roll_angle <= -25) or (roll_angle >= 25 and roll_angle < 35):
+        elif (-35 < roll_angle <= -25) or (25 <= roll_angle < 35):
             return 1
         else:
             return 2
+
 
 def main(args=None):
     rclpy.init(args=args)

@@ -3,7 +3,7 @@
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from std_msgs.msg import Bool, UInt8
+from std_msgs.msg import Bool, Int32, UInt8
 
 from .serial_port import SerialPort
 
@@ -22,26 +22,10 @@ def encode_chloe_output(msg):
 
 
 def encode_matteus_output(msg):
-    """
-    This function encodes the output of Matteus's node.
-
-    If the node output is zero (Normal), then the encoding is <startmarker>,0x00,<endmarker>
-
-    If the node output is one (Warning), then the encoding is <startmarker>,0x01,<endmarker>
-
-    If the node output is two (Critical), then the encoding is <startmarker>,0x02,<endmarker>
-
-    Parameter msg: The output of Matteus's node
-    Precondition: msg is one of the integers 0, 1, or 2
-    """
-    # TODO: convert your project's output to packet bytes.
-    assert isinstance(msg, int) and msg in [0,1,2]
-    if msg == 0:
-        return bytes([0xFF, 0x00, 0xEE])
-    elif msg == 1:
-        return bytes([0xFF, 0x01, 0xEE])
-    else:
-        return bytes([0xFF, 0x02, 0xEE])
+    """Encode normal, warning, and critical roll states as 0, 1, and 2."""
+    if not 0 <= msg.data <= 2:
+        raise ValueError("roll_state must be between 0 and 2")
+    return bytes([0xFF, msg.data, 0xEE])
 
 
 def encode_yul_output(msg):
@@ -78,6 +62,8 @@ class Teensy(Node):
                 self.create_subscription(
                     Bool, "flipped_override", self.dylan_callback, 10
                 )
+            elif self.project == "matteus":
+                self.create_subscription(Int32, "roll_state", self.matteus_callback, 10)
             else:
                 # TODO: add your project's subscription here, guarded by its name.
                 # Choose your own topic/type and use your matching encoder.
@@ -97,6 +83,9 @@ class Teensy(Node):
 
     def dylan_callback(self, msg):
         self.encode_and_send(msg, encode_dylan_output)
+
+    def matteus_callback(self, msg):
+        self.encode_and_send(msg, encode_matteus_output)
 
     def encode_and_send(self, msg, encoder):
         try:

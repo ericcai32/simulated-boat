@@ -224,9 +224,10 @@ def test_full_graph(monkeypatch):
 
 def test_member_launches_select_only_requested_project():
     for project in ("chloe", "matteus", "yul", "dylan"):
+        sends_packets = project in ("dylan", "matteus")
         expected_output = (
             "TX ff 00 ee"
-            if project == "dylan"
+            if sends_packets
             else f"{project}: subscription not implemented yet"
         )
         with tempfile.TemporaryFile(mode="w+") as log:
@@ -271,8 +272,9 @@ def test_member_launches_select_only_requested_project():
                     project
                 }:
                     assert f"[{other}_node-" not in output, output
-                if project == "dylan":
+                if sends_packets:
                     assert "TX ff 01 ee" not in output, output
+                    assert "TX ff 02 ee" not in output, output
                     assert "subscription not implemented yet" not in output, output
                 else:
                     assert "TX " not in output, output
