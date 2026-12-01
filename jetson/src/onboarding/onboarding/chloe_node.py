@@ -39,9 +39,7 @@ class ChloeNode(Node):
         self.current_angle = msg.data
 
         if self.previous_angle is not None and self.current_angle is not None:
-            rudder_status(self.desired_angle, self.current_angle, self.previous_angle)
-
-        self.publisher.publish(UInt8(data=rudder_status(msg.data)))
+            self.publisher.publish(UInt8(data=rudder_status(self.desired_angle, self.current_angle, self.previous_angle)))
 
 
 def main(args=None):
