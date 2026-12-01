@@ -3,7 +3,7 @@
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from std_msgs.msg import Bool, String, UInt8
+from std_msgs.msg import Bool, UInt8
 
 from .serial_port import SerialPort
 
@@ -27,7 +27,7 @@ def encode_matteus_output(msg):
 
 
 def encode_yul_output(msg):
-    return (msg.data + "\n").encode("ascii") #return the data in bytes w/newline
+    return bytes([0xFF, msg.data, 0xEE])
 
 
 def encode_dylan_output(msg):
@@ -57,7 +57,7 @@ class Teensy(Node):
                 )
             elif self.project == "yul":
                 self.create_subscription(
-                    String, "yul/serial_update", self.yul_callback, 10
+                    UInt8, "yul/serial_update", self.yul_callback, 10
                 )
             elif self.project == "dylan":
                 self.create_subscription(
