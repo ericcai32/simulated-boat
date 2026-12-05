@@ -32,8 +32,7 @@ def encode_matteus_output(msg):
 
 
 def encode_yul_output(msg):
-    # TODO: convert your project's output to packet bytes.
-    ...
+    return bytes([0xFF, msg.data, 0xEE])
 
 
 def encode_dylan_output(msg):
@@ -61,6 +60,10 @@ class Teensy(Node):
                 self.create_subscription(
                     UInt8, "no_go_zone_band", self.no_go_band_callback, 10
                 )
+            elif self.project == "yul":
+                self.create_subscription(
+                    UInt8, "yul/led_coordinate", self.yul_callback, 10
+                )
             elif self.project == "dylan":
                 self.create_subscription(
                     Bool, "flipped_override", self.dylan_callback, 10
@@ -87,6 +90,9 @@ class Teensy(Node):
 
     def no_go_band_callback(self, msg):
         self.encode_and_send(msg, encode_no_go_band)
+
+    def yul_callback(self, msg):
+        self.encode_and_send(msg, encode_yul_output)
 
     def dylan_callback(self, msg):
         self.encode_and_send(msg, encode_dylan_output)
