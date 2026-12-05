@@ -18,7 +18,10 @@ def encode_no_go_band(msg):
 
 def encode_chloe_output(msg):
     # TODO: convert your project's output to packet bytes.
-    ...
+    if msg.data == 0:
+        return bytes([0xFF, 0x00, 0xEE])
+    else:
+        return bytes([0xFF, 0x01, 0xEE])
 
 
 def encode_matteus_output(msg):
@@ -62,6 +65,10 @@ class Teensy(Node):
                 self.create_subscription(
                     Bool, "flipped_override", self.dylan_callback, 10
                 )
+            elif self.project == "chloe":
+                self.create_subscription(
+                    UInt8, "rudder_status", self.chloe_callback, 10
+                )
             elif self.project == "matteus":
                 self.create_subscription(Int32, "roll_state", self.matteus_callback, 10)
             else:
@@ -83,6 +90,9 @@ class Teensy(Node):
 
     def dylan_callback(self, msg):
         self.encode_and_send(msg, encode_dylan_output)
+
+    def chloe_callback(self, msg):
+        self.encode_and_send(msg, encode_chloe_output)
 
     def matteus_callback(self, msg):
         self.encode_and_send(msg, encode_matteus_output)
