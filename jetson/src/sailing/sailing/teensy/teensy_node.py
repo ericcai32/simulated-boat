@@ -57,7 +57,7 @@ class Teensy(Node):
                 )
             elif self.project == "yul":
                 self.create_subscription(
-                    UInt8, "yul/serial_update", self.yul_callback, 10
+                    UInt8, "yul/led_coordinate", self.yul_callback, 10
                 )
             elif self.project == "dylan":
                 self.create_subscription(
