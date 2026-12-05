@@ -33,17 +33,17 @@ class YulNode(Node):
     def gps_callback(self, msg):
         self.gps_long = msg.longitude
         self.gps_lat = msg.latitude
-        self.led_callback()
+        self.led_publish()
         
     def waypoint_callback(self, msg):
         self.way_long = msg.longitude
         self.way_lat = msg.latitude
-        self.led_callback()
+        self.led_publish()
         
 
     def heading_callback(self, msg):
         self.heading = msg.z
-        self.led_callback()
+        self.led_publish()
         
 
     def led_publish(self):
