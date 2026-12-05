@@ -93,6 +93,7 @@ class Teensy(Node):
 
     def chloe_callback(self, msg):
         self.encode_and_send(msg, encode_chloe_output)
+
     def matteus_callback(self, msg):
         self.encode_and_send(msg, encode_matteus_output)
 
